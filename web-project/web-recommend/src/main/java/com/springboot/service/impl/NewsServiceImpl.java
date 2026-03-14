@@ -8,6 +8,7 @@ import com.springboot.service.NewsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -38,8 +39,15 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public NewsArticle getNewsDetailById(Long id) {
+    public NewsArticle getNewsDetailById(Long id, Long userId) {
         newsMapper.increaseViewCount(id);
+        Integer nextBrowseId = newsMapper.nextBrowseId();
+        newsMapper.insertBrowse(
+                nextBrowseId == null ? 1 : nextBrowseId,
+                userId == null ? 0L : userId,
+                id,
+                LocalDateTime.now()
+        );
         NewsArticle detail = newsMapper.getNewsDetailById(id);
         if (detail == null) {
             return null;

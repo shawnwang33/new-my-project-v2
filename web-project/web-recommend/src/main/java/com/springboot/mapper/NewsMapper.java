@@ -2,11 +2,13 @@ package com.springboot.mapper;
 
 import com.springboot.pojo.NewsArticle;
 import com.springboot.pojo.NewsCategory;
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Mapper
@@ -61,6 +63,15 @@ public interface NewsMapper {
 
     @Update("update news_article set view_count = view_count + 1 where id = #{id}")
     void increaseViewCount(@Param("id") Long id);
+
+    @Select("select ifnull(max(RecordID), 0) + 1 from browse")
+    Integer nextBrowseId();
+
+    @Insert("insert into browse(RecordID, userId, newsId, browseTime) values(#{recordId}, #{userId}, #{newsId}, #{browseTime})")
+    void insertBrowse(@Param("recordId") Integer recordId,
+                      @Param("userId") Long userId,
+                      @Param("newsId") Long newsId,
+                      @Param("browseTime") LocalDateTime browseTime);
 
     @Select("select a.id, a.title, a.summary, a.content, a.cover_url, a.source, " +
             "a.category_id, c.name as category_name, a.publish_time, a.view_count, a.recommend_score, a.status " +

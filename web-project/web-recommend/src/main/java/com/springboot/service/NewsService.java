@@ -13,5 +13,5 @@ public interface NewsService {
 
     List<NewsArticle> listHotNews();
 
-    NewsArticle getNewsDetailById(Long id);
+    NewsArticle getNewsDetailById(Long id, Long userId);
 }

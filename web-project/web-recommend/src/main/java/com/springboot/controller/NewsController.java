@@ -43,9 +43,9 @@ public class NewsController {
     }
 
     @GetMapping("/detail/{id}")
-    public Result detail(@PathVariable Long id) {
-        log.info("查询新闻详情, id={}", id);
-        NewsArticle detail = newsService.getNewsDetailById(id);
+    public Result detail(@PathVariable Long id, Long userId) {
+        log.info("查询新闻详情, id={}, userId={}", id, userId);
+        NewsArticle detail = newsService.getNewsDetailById(id, userId);
         if (detail == null) {
             return Result.error("新闻不存在或已下线");
         }

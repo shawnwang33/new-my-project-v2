@@ -45,13 +45,15 @@
           <div class="detail-content">
             <p v-for="(line, index) in contentParagraphs" :key="index">{{ line }}</p>
           </div>
-          <div class="collect-actions">
+          <div class="action-row">
             <el-button
               :type="collectStatus.collected ? 'primary' : 'default'"
               @click="handleToggleCollect"
             >
               {{ collectStatus.collected ? '已收藏' : '收藏' }} ({{ collectStatus.collectCount }})
             </el-button>
+            <div class="action-stat">阅读 {{ detail.viewCount || 0 }}</div>
+            <div class="action-stat">评论 {{ commentCount }}</div>
           </div>
 
           <div class="comment-title">全部评论 ({{ commentCount }})</div>
@@ -117,7 +119,9 @@ const contentParagraphs = computed(() => {
 const fetchDetail = async () => {
   loading.value = true
   try {
-    const res = await axios.get(`/api/news/detail/${route.params.id}`)
+    const res = await axios.get(`/api/news/detail/${route.params.id}`, {
+      params: { userId: userId.value || 0 }
+    })
     if (res.data.code === 1) {
       detail.value = res.data.data
     } else {
@@ -336,8 +340,32 @@ onMounted(() => {
   margin: 0 0 14px;
 }
 
-.collect-actions {
+.action-row {
   margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.action-stat {
+  height: 32px;
+  width: 120px;
+  padding: 0;
+  border: 1px solid #e2e7ef;
+  border-radius: 0;
+  background: #f8fafc;
+  color: #6b7481;
+  font-size: 13px;
+  line-height: 32px;
+  text-align: center;
+  margin-left: -1px;
+}
+
+.action-row :deep(.el-button) {
+  width: 120px;
+  padding: 0;
+  border-radius: 0;
 }
 
 .comment-title {
