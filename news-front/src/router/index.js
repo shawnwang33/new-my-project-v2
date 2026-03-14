@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import MainLayout from '../layout/MainLayout.vue'
+import UserLayout from '../layout/UserLayout.vue'
 import Login from '../views/Login.vue'
 import Register from '../views/Register.vue'
 
@@ -18,11 +19,14 @@ const router = createRouter({
     },
     {
       path: '/',
+      redirect: '/home'
+    },
+    {
+      path: '/',
       component: MainLayout,
-      // 嵌套路由：这些组件会渲染到 MainLayout 的 <router-view> 中
       children: [
         {
-          path: '/home', // 默认子路由
+          path: '/home',
           name: 'Home',
           component: () => import('../views/Home.vue')
         },
@@ -37,18 +41,53 @@ const router = createRouter({
           component: () => import('../views/Dept.vue')
         }
       ]
+    },
+    {
+      path: '/user',
+      component: UserLayout,
+      children: [
+        {
+          path: 'home',
+          name: 'UserHome',
+          component: () => import('../views/UserHome.vue')
+        },
+        {
+          path: 'news/:id',
+          name: 'UserNewsDetail',
+          component: () => import('../views/UserNewsDetail.vue')
+        }
+      ]
     }
   ]
 })
 
-// 路由守卫：检查登录状态
+// 路由守卫：检查登录状态 + 角色访问控制
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('auth_token')
-  if (to.path !== '/login' && to.path !== '/register' && !token) {
-    next('/login') // 没 Token，强制去登录
-  } else {
-    next() // 放行
+  const role = localStorage.getItem('auth_role')
+  const whiteList = ['/login', '/register']
+
+  if (!whiteList.includes(to.path) && !token) {
+    next('/login')
+    return
   }
+
+  if (token && whiteList.includes(to.path)) {
+    next(role === 'admin' ? '/home' : '/user/home')
+    return
+  }
+
+  if ((to.path === '/home' || to.path.startsWith('/sys')) && role !== 'admin') {
+    next('/user/home')
+    return
+  }
+
+  if (to.path.startsWith('/user') && role !== 'user') {
+    next('/home')
+    return
+  }
+
+  next()
 })
 
 export default router

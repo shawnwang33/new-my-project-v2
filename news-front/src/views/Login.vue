@@ -55,7 +55,7 @@ const handleLogin = async () => {
 
   loading.value = true
   try {
-    const res = await axios.post('/api/user', {
+    const res = await axios.post('/api/login', {
       role: loginForm.role,
       account: loginForm.username,
       password: loginForm.password
@@ -70,7 +70,8 @@ const handleLogin = async () => {
     localStorage.setItem('auth_role', data.role || loginForm.role)
     localStorage.setItem('auth_account', data.account || loginForm.username)
     ElMessage.success(`${roleLabel.value}登录成功`)
-    router.push('/')
+    const loginRole = data.role || loginForm.role
+    router.push(loginRole === 'admin' ? '/home' : '/user/home')
   } catch (error) {
     ElMessage.error('网络请求异常')
   } finally {

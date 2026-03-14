@@ -1,0 +1,348 @@
+<template>
+  <div class="detail-page">
+    <header class="top-bar">
+      <div class="brand" @click="router.push('/user/home')">
+        <el-icon><Monitor /></el-icon>
+        <span>新闻推荐系统</span>
+      </div>
+
+      <div class="search-wrap">
+        <el-input
+          v-model="keyword"
+          placeholder="搜索新闻"
+          clearable
+          @keyup.enter="handleSearch"
+          @clear="handleSearch"
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+      </div>
+
+      <div class="top-actions">
+        <el-link :underline="false">我的收藏</el-link>
+        <el-link :underline="false">历史记录</el-link>
+        <span class="user-tag">用户{{ account }}</span>
+        <el-button type="primary" link @click="handleLogout">退出</el-button>
+      </div>
+    </header>
+
+    <main class="detail-main">
+      <el-card class="detail-card" v-loading="loading">
+        <template v-if="detail">
+          <h1 class="detail-title">{{ detail.title }}</h1>
+          <img class="detail-cover" :src="detail.coverUrl || defaultCover" alt="cover" />
+
+          <div class="detail-meta">
+            <span>{{ detail.source || '新闻社' }}</span>
+            <span>{{ formatTime(detail.publishTime) }}</span>
+            <span>{{ detail.categoryName || '新闻' }}</span>
+          </div>
+
+          <blockquote class="detail-summary">{{ detail.summary }}</blockquote>
+
+          <div class="detail-content">
+            <p v-for="(line, index) in contentParagraphs" :key="index">{{ line }}</p>
+          </div>
+
+          <div class="comment-title">全部评论 ({{ commentCount }})</div>
+
+          <div class="comment-editor">
+            <el-input
+              v-model="commentForm.content"
+              type="textarea"
+              :rows="3"
+              maxlength="300"
+              show-word-limit
+              placeholder="写下你的评论..."
+            />
+            <div class="comment-submit">
+              <el-button type="primary" :loading="submitLoading" @click="handleSubmitComment">发布评论</el-button>
+            </div>
+          </div>
+
+          <div class="comment-list">
+            <div v-if="commentList.length === 0" class="comment-empty">暂无评论，欢迎抢沙发</div>
+            <div v-for="item in commentList" :key="item.id" class="comment-item">
+              <div class="comment-head">
+                <span class="comment-user">{{ item.userAccount || ('用户' + (item.userId || '')) }}</span>
+                <span class="comment-time">{{ formatTime(item.createTime) }}</span>
+              </div>
+              <p class="comment-content">{{ item.content }}</p>
+            </div>
+          </div>
+        </template>
+      </el-card>
+    </main>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Monitor, Search } from '@element-plus/icons-vue'
+import axios from 'axios'
+
+const route = useRoute()
+const router = useRouter()
+
+const keyword = ref('')
+const loading = ref(false)
+const submitLoading = ref(false)
+const detail = ref(null)
+const commentList = ref([])
+const commentCount = ref(0)
+const commentForm = ref({ content: '' })
+const defaultCover = 'https://dummyimage.com/720x420/f0f2f5/a0a7b4&text=News'
+const account = computed(() => localStorage.getItem('auth_account') || '')
+
+const contentParagraphs = computed(() => {
+  const content = detail.value?.content || ''
+  if (!content) return []
+  return content.split('\n').map(item => item.trim()).filter(Boolean)
+})
+
+const fetchDetail = async () => {
+  loading.value = true
+  try {
+    const res = await axios.get(`/api/news/detail/${route.params.id}`)
+    if (res.data.code === 1) {
+      detail.value = res.data.data
+    } else {
+      ElMessage.error(res.data.msg || '加载详情失败')
+    }
+  } catch (error) {
+    ElMessage.error('详情网络异常')
+  } finally {
+    loading.value = false
+  }
+}
+
+const fetchComments = async () => {
+  try {
+    const res = await axios.get(`/api/comments/news/${route.params.id}`)
+    if (res.data.code === 1) {
+      const data = res.data.data || {}
+      commentList.value = data.list || []
+      commentCount.value = data.count || 0
+    } else {
+      ElMessage.error(res.data.msg || '评论加载失败')
+    }
+  } catch (error) {
+    ElMessage.error('评论网络异常')
+  }
+}
+
+const handleSubmitComment = async () => {
+  if (!commentForm.value.content || !commentForm.value.content.trim()) {
+    return ElMessage.warning('请输入评论内容')
+  }
+
+  submitLoading.value = true
+  try {
+    const res = await axios.post('/api/comments', {
+      newsId: Number(route.params.id),
+      userAccount: account.value || 'user',
+      content: commentForm.value.content
+    })
+    if (res.data.code !== 1) {
+      return ElMessage.error(res.data.msg || '评论发布失败')
+    }
+
+    ElMessage.success('评论发布成功')
+    commentForm.value.content = ''
+    await fetchComments()
+  } catch (error) {
+    ElMessage.error('评论发布网络异常')
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+const formatTime = (time) => {
+  if (!time) return '-'
+  return String(time).replace('T', ' ').slice(0, 16)
+}
+
+const handleSearch = () => {
+  router.push({
+    path: '/user/home',
+    query: keyword.value ? { keyword: keyword.value } : {}
+  })
+}
+
+const handleLogout = () => {
+  ElMessageBox.confirm('确定退出登录?', '提示').then(() => {
+    localStorage.removeItem('auth_token')
+    localStorage.removeItem('auth_role')
+    localStorage.removeItem('auth_account')
+    router.push('/login')
+  }).catch(() => {})
+}
+
+onMounted(() => {
+  fetchDetail()
+  fetchComments()
+})
+</script>
+
+<style scoped>
+.detail-page {
+  min-height: 100vh;
+  background: #f3f5f9;
+}
+
+.top-bar {
+  height: 64px;
+  padding: 0 26px;
+  background: #fff;
+  border-bottom: 1px solid #e8ebf0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  color: #1fa8f9;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-wrap {
+  width: 450px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #6f7782;
+}
+
+.user-tag {
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: #eef6ff;
+  color: #409eff;
+  font-size: 13px;
+}
+
+.detail-main {
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.detail-card {
+  width: 980px;
+  border-radius: 8px;
+}
+
+.detail-title {
+  margin: 4px 0 18px;
+  font-size: 36px;
+  color: #1f2430;
+}
+
+.detail-cover {
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+
+.detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #8f98a5;
+  font-size: 13px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.detail-summary {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: #f7f9fc;
+  border-left: 4px solid #2da2ef;
+  color: #4d5663;
+}
+
+.detail-content {
+  color: #303742;
+  line-height: 1.9;
+  font-size: 16px;
+}
+
+.detail-content p {
+  margin: 0 0 14px;
+}
+
+.comment-title {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #edf0f5;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.comment-editor {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+  background: #fafbfd;
+}
+
+.comment-submit {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.comment-list {
+  margin-top: 14px;
+}
+
+.comment-item {
+  padding: 14px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.comment-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.comment-user {
+  font-weight: 600;
+  color: #2d3542;
+}
+
+.comment-time {
+  font-size: 12px;
+  color: #9aa3af;
+}
+
+.comment-content {
+  margin: 0;
+  color: #404855;
+  line-height: 1.7;
+}
+
+.comment-empty {
+  padding: 18px 0;
+  color: #97a0ac;
+  text-align: center;
+}
+</style>

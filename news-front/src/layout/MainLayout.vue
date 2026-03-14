@@ -59,6 +59,8 @@ const isCollapse = ref(false)
 const handleLogout = () => {
   ElMessageBox.confirm('确定退出登录?', '提示').then(() => {
     localStorage.removeItem('auth_token')
+    localStorage.removeItem('auth_role')
+    localStorage.removeItem('auth_account')
     router.push('/login')
   }).catch(() => {})
 }

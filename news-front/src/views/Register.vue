@@ -79,7 +79,7 @@ const handleRegister = async () => {
 
     loading.value = true
     try {
-      const res = await axios.post('/api/user/register', {
+      const res = await axios.post('/api/register', {
         role: 'user',
         name: registerForm.name,
         account: registerForm.account,
