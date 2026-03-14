@@ -60,6 +60,11 @@ const router = createRouter({
           path: 'collect',
           name: 'UserCollect',
           component: () => import('../views/UserCollect.vue')
+        },
+        {
+          path: 'history',
+          name: 'UserHistory',
+          component: () => import('../views/UserHistory.vue')
         }
       ]
     }

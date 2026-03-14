@@ -22,7 +22,7 @@
 
       <div class="top-actions">
         <el-link :underline="false" @click="router.push('/user/collect')">我的收藏</el-link>
-        <el-link :underline="false">历史记录</el-link>
+        <el-link :underline="false" @click="router.push('/user/history')">历史记录</el-link>
         <span class="user-tag">用户{{ account }}</span>
         <el-button type="primary" link @click="handleLogout">退出</el-button>
       </div>
