@@ -69,6 +69,7 @@ const handleLogin = async () => {
     localStorage.setItem('auth_token', data.token || 'mock-token-123')
     localStorage.setItem('auth_role', data.role || loginForm.role)
     localStorage.setItem('auth_account', data.account || loginForm.username)
+    localStorage.setItem('auth_user_id', String(data.id || 0))
     ElMessage.success(`${roleLabel.value}登录成功`)
     const loginRole = data.role || loginForm.role
     router.push(loginRole === 'admin' ? '/home' : '/user/home')

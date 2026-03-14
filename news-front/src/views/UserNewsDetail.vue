@@ -21,7 +21,7 @@
       </div>
 
       <div class="top-actions">
-        <el-link :underline="false">我的收藏</el-link>
+        <el-link :underline="false" @click="router.push('/user/collect')">我的收藏</el-link>
         <el-link :underline="false">历史记录</el-link>
         <span class="user-tag">用户{{ account }}</span>
         <el-button type="primary" link @click="handleLogout">退出</el-button>
@@ -44,6 +44,14 @@
 
           <div class="detail-content">
             <p v-for="(line, index) in contentParagraphs" :key="index">{{ line }}</p>
+          </div>
+          <div class="collect-actions">
+            <el-button
+              :type="collectStatus.collected ? 'primary' : 'default'"
+              @click="handleToggleCollect"
+            >
+              {{ collectStatus.collected ? '已收藏' : '收藏' }} ({{ collectStatus.collectCount }})
+            </el-button>
           </div>
 
           <div class="comment-title">全部评论 ({{ commentCount }})</div>
@@ -95,8 +103,10 @@ const detail = ref(null)
 const commentList = ref([])
 const commentCount = ref(0)
 const commentForm = ref({ content: '' })
+const collectStatus = ref({ collected: false, collectCount: 0 })
 const defaultCover = 'https://dummyimage.com/720x420/f0f2f5/a0a7b4&text=News'
 const account = computed(() => localStorage.getItem('auth_account') || '')
+const userId = computed(() => Number(localStorage.getItem('auth_user_id') || 0))
 
 const contentParagraphs = computed(() => {
   const content = detail.value?.content || ''
@@ -161,6 +171,44 @@ const handleSubmitComment = async () => {
   }
 }
 
+const fetchCollectStatus = async () => {
+  try {
+    const res = await axios.get('/api/collect/status', {
+      params: {
+        userId: userId.value,
+        newsId: Number(route.params.id)
+      }
+    })
+    if (res.data.code === 1) {
+      collectStatus.value = res.data.data || { collected: false, collectCount: 0 }
+    } else {
+      ElMessage.error(res.data.msg || '收藏状态加载失败')
+    }
+  } catch (error) {
+    ElMessage.error('收藏状态网络异常')
+  }
+}
+
+const handleToggleCollect = async () => {
+  if (!userId.value) {
+    return ElMessage.warning('请先登录后再收藏')
+  }
+  try {
+    const res = await axios.post('/api/collect/toggle', {
+      userId: userId.value,
+      newsId: Number(route.params.id)
+    })
+    if (res.data.code === 1) {
+      collectStatus.value = res.data.data || collectStatus.value
+      ElMessage.success(collectStatus.value.collected ? '收藏成功' : '已取消收藏')
+    } else {
+      ElMessage.error(res.data.msg || '收藏操作失败')
+    }
+  } catch (error) {
+    ElMessage.error('收藏操作网络异常')
+  }
+}
+
 const formatTime = (time) => {
   if (!time) return '-'
   return String(time).replace('T', ' ').slice(0, 16)
@@ -178,6 +226,7 @@ const handleLogout = () => {
     localStorage.removeItem('auth_token')
     localStorage.removeItem('auth_role')
     localStorage.removeItem('auth_account')
+    localStorage.removeItem('auth_user_id')
     router.push('/login')
   }).catch(() => {})
 }
@@ -185,6 +234,7 @@ const handleLogout = () => {
 onMounted(() => {
   fetchDetail()
   fetchComments()
+  fetchCollectStatus()
 })
 </script>
 
@@ -284,6 +334,10 @@ onMounted(() => {
 
 .detail-content p {
   margin: 0 0 14px;
+}
+
+.collect-actions {
+  margin-top: 14px;
 }
 
 .comment-title {

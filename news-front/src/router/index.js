@@ -55,6 +55,11 @@ const router = createRouter({
           path: 'news/:id',
           name: 'UserNewsDetail',
           component: () => import('../views/UserNewsDetail.vue')
+        },
+        {
+          path: 'collect',
+          name: 'UserCollect',
+          component: () => import('../views/UserCollect.vue')
         }
       ]
     }
