@@ -19,7 +19,7 @@ public interface RegisterMapper {
     @Select("select ifnull(max(userId), 10000) from `user`")
     Long maxUserId();
 
-    @Insert("insert into `user`(userId, userName, userAccount, Introduction, password) values(#{userId}, #{userName}, #{userAccount}, #{introduction}, #{password})")
+    @Insert("insert into `user`(userId, userName, userAccount, avatar, Introduction, password) values(#{userId}, #{userName}, #{userAccount}, #{avatar}, #{introduction}, #{password})")
     void insertUser(User user);
 
     @Select("select count(1) from admin where AdminAccount = #{account}")

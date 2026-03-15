@@ -23,8 +23,20 @@
       <div class="top-actions">
         <el-link :underline="false" @click="router.push('/user/collect')">我的收藏</el-link>
         <el-link :underline="false" @click="router.push('/user/history')">历史记录</el-link>
-        <span class="user-tag">用户{{ account }}</span>
-        <el-button type="primary" link @click="handleLogout">退出</el-button>
+        <el-dropdown trigger="hover" @command="handleUserCommand">
+          <div class="user-menu">
+            <img class="avatar" :src="avatarUrl" alt="avatar" />
+            <span class="user-name">{{ displayName }}</span>
+            <el-icon class="arrow"><ArrowDown /></el-icon>
+          </div>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="profile">个人信息</el-dropdown-item>
+              <el-dropdown-item command="change-password">修改密码</el-dropdown-item>
+              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
     </header>
 
@@ -98,11 +110,13 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Monitor, Search } from '@element-plus/icons-vue'
+import { Monitor, Search, ArrowDown } from '@element-plus/icons-vue'
 import axios from 'axios'
 
 const router = useRouter()
 const account = computed(() => localStorage.getItem('auth_account') || '')
+const displayName = computed(() => localStorage.getItem('auth_name') || account.value || '用户')
+const avatarUrl = computed(() => localStorage.getItem('auth_avatar') || 'https://dummyimage.com/64x64/e6f4ff/4c8bf5&text=U')
 
 const keyword = ref('')
 const activeCategoryId = ref(null)
@@ -198,8 +212,73 @@ const handleLogout = () => {
     localStorage.removeItem('auth_role')
     localStorage.removeItem('auth_account')
     localStorage.removeItem('auth_user_id')
+    localStorage.removeItem('auth_name')
+    localStorage.removeItem('auth_avatar')
     router.push('/login')
   }).catch(() => {})
+}
+
+const handleUserCommand = (command) => {
+  if (command === 'profile') {
+    ElMessageBox.alert(
+      `用户名：${displayName.value}<br/>账号：${account.value || '-'}`,
+      '个人信息',
+      { dangerouslyUseHTMLString: true }
+    )
+    return
+  }
+  if (command === 'change-password') {
+    handleChangePassword()
+    return
+  }
+  if (command === 'logout') {
+    handleLogout()
+  }
+}
+
+const handleChangePassword = async () => {
+  try {
+    const oldRes = await ElMessageBox.prompt('请输入当前密码', '修改密码', {
+      inputType: 'password',
+      inputPlaceholder: '当前密码',
+      inputPattern: /^.{6,}$/,
+      inputErrorMessage: '密码至少6位'
+    })
+    const newRes = await ElMessageBox.prompt('请输入新密码', '修改密码', {
+      inputType: 'password',
+      inputPlaceholder: '新密码',
+      inputPattern: /^.{6,}$/,
+      inputErrorMessage: '密码至少6位'
+    })
+    const confirmRes = await ElMessageBox.prompt('请再次输入新密码', '修改密码', {
+      inputType: 'password',
+      inputPlaceholder: '确认新密码'
+    })
+
+    const oldPassword = oldRes.value
+    const newPassword = newRes.value
+    const confirmPassword = confirmRes.value
+    if (newPassword !== confirmPassword) {
+      return ElMessage.error('两次输入的新密码不一致')
+    }
+
+    const res = await axios.post('/api/user/change-password', {
+      userId: Number(localStorage.getItem('auth_user_id') || 0),
+      oldPassword,
+      newPassword
+    })
+    if (res.data.code !== 1) {
+      return ElMessage.error(res.data.msg || '修改密码失败')
+    }
+
+    ElMessage.success('密码修改成功，请重新登录')
+    handleLogout()
+  } catch (e) {
+    if (e === 'cancel' || e === 'close') {
+      return
+    }
+    ElMessage.error('修改密码网络异常')
+  }
 }
 
 const formatTime = (time) => {
@@ -249,11 +328,27 @@ onMounted(async () => {
   color: #6f7782;
 }
 
-.user-tag {
-  padding: 4px 10px;
-  border-radius: 14px;
-  background: #eef6ff;
-  color: #409eff;
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-name {
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.arrow {
+  color: #8c96a3;
   font-size: 13px;
 }
 

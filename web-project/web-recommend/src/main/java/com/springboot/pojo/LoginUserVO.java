@@ -11,6 +11,7 @@ public class LoginUserVO {
     private Long id;
     private String name;
     private String account;
+    private String avatar;
     private String role;
     private String token;
 }

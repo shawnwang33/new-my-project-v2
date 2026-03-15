@@ -70,6 +70,8 @@ const handleLogin = async () => {
     localStorage.setItem('auth_role', data.role || loginForm.role)
     localStorage.setItem('auth_account', data.account || loginForm.username)
     localStorage.setItem('auth_user_id', String(data.id || 0))
+    localStorage.setItem('auth_name', data.name || loginForm.username)
+    localStorage.setItem('auth_avatar', data.avatar || 'https://dummyimage.com/64x64/e6f4ff/4c8bf5&text=U')
     ElMessage.success(`${roleLabel.value}登录成功`)
     const loginRole = data.role || loginForm.role
     router.push(loginRole === 'admin' ? '/home' : '/user/home')

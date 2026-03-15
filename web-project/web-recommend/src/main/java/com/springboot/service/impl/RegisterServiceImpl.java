@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class RegisterServiceImpl implements RegisterService {
 
+    private static final String DEFAULT_AVATAR = "https://dummyimage.com/64x64/e6f4ff/4c8bf5&text=U";
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @Autowired
@@ -49,6 +51,7 @@ public class RegisterServiceImpl implements RegisterService {
         user.setUserId(userId);
         user.setUserName(registerRequest.getName());
         user.setUserAccount(registerRequest.getAccount());
+        user.setAvatar(DEFAULT_AVATAR);
         user.setIntroduction(registerRequest.getIntroduction());
         user.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
         registerMapper.insertUser(user);

@@ -35,6 +35,7 @@ public class LoginServiceImpl implements LoginService {
                     admin.getAdminId(),
                     admin.getAdminName(),
                     admin.getAdminAccount(),
+                    null,
                     "admin",
                     UUID.randomUUID().toString().replace("-", "")
             );
@@ -48,6 +49,7 @@ public class LoginServiceImpl implements LoginService {
                 user.getUserId(),
                 user.getUserName(),
                 user.getUserAccount(),
+                user.getAvatar(),
                 "user",
                 UUID.randomUUID().toString().replace("-", "")
         );
