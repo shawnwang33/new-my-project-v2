@@ -23,7 +23,7 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public NewsPageResult listRecommendNews(Long categoryId, String keyword, Integer page, Integer pageSize) {
+    public NewsPageResult listRecommendNews(Long userId, Long categoryId, String keyword, Integer page, Integer pageSize) {
         int currentPage = (page == null || page < 1) ? 1 : page;
         int currentPageSize = (pageSize == null || pageSize < 1) ? 10 : pageSize;
         int offset = (currentPage - 1) * currentPageSize;

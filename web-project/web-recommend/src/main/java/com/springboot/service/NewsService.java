@@ -9,7 +9,7 @@ import java.util.List;
 public interface NewsService {
     List<NewsCategory> listCategories();
 
-    NewsPageResult listRecommendNews(Long categoryId, String keyword, Integer page, Integer pageSize);
+    NewsPageResult listRecommendNews(Long userId, Long categoryId, String keyword, Integer page, Integer pageSize);
 
     List<NewsArticle> listHotNews();
 

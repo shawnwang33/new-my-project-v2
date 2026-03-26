@@ -115,6 +115,7 @@ import axios from 'axios'
 
 const router = useRouter()
 const account = computed(() => localStorage.getItem('auth_account') || '')
+const userId = computed(() => Number(localStorage.getItem('auth_user_id') || 0))
 const displayName = computed(() => localStorage.getItem('auth_name') || account.value || '用户')
 const avatarUrl = computed(() => localStorage.getItem('auth_avatar') || 'https://dummyimage.com/64x64/e6f4ff/4c8bf5&text=U')
 
@@ -150,6 +151,7 @@ const fetchRecommendNews = async () => {
   try {
     const res = await axios.get('/api/news/recommend', {
       params: {
+        userId: userId.value,
         categoryId: activeCategoryId.value,
         keyword: keyword.value,
         page: recommendPage.value,

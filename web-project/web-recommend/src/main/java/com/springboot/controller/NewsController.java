@@ -29,9 +29,9 @@ public class NewsController {
     }
 
     @GetMapping("/recommend")
-    public Result listRecommendNews(Long categoryId, String keyword, Integer page, Integer pageSize) {
-        log.info("查询推荐新闻, categoryId={}, keyword={}, page={}, pageSize={}", categoryId, keyword, page, pageSize);
-        NewsPageResult pageResult = newsService.listRecommendNews(categoryId, keyword, page, pageSize);
+    public Result listRecommendNews(Long userId, Long categoryId, String keyword, Integer page, Integer pageSize) {
+        log.info("查询推荐新闻, userId={}, categoryId={}, keyword={}, page={}, pageSize={}", userId, categoryId, keyword, page, pageSize);
+        NewsPageResult pageResult = newsService.listRecommendNews(userId, categoryId, keyword, page, pageSize);
         return Result.success(pageResult);
     }
 
@@ -56,7 +56,7 @@ public class NewsController {
     public Result home(Long categoryId, String keyword) {
         Map<String, Object> data = new HashMap<>();
         data.put("categories", newsService.listCategories());
-        data.put("recommendNews", newsService.listRecommendNews(categoryId, keyword, 1, 10));
+        data.put("recommendNews", newsService.listRecommendNews(0L, categoryId, keyword, 1, 10));
         data.put("hotNews", newsService.listHotNews());
         return Result.success(data);
     }
