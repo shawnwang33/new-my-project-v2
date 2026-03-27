@@ -60,4 +60,7 @@ public interface CollectMapper {
             "</script>"
     })
     List<CollectArticleVO> listByUser(@Param("userId") Long userId, @Param("keyword") String keyword);
+
+    @Select("select c.newsId from collect c where c.userId = #{userId} order by c.collectTime desc limit #{limit}")
+    List<Long> listRecentNewsIdsByUser(@Param("userId") Long userId, @Param("limit") Integer limit);
 }

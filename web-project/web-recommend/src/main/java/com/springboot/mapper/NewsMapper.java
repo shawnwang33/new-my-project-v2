@@ -55,6 +55,28 @@ public interface NewsMapper {
             @Param("offset") Integer offset,
             @Param("pageSize") Integer pageSize);
 
+    @Select({
+            "<script>",
+            "select a.id, a.title, a.summary, a.content, a.cover_url, a.source, a.category_id, c.name as category_name,",
+            "a.publish_time, a.view_count, a.recommend_score, a.status",
+            "from news_article a",
+            "left join news_category c on a.category_id = c.id",
+            "where a.status = 1",
+            "<if test='categoryId != null'>",
+            "and a.category_id = #{categoryId}",
+            "</if>",
+            "<if test='keyword != null and keyword != \"\"'>",
+            "and (a.title like concat('%', #{keyword}, '%') or a.summary like concat('%', #{keyword}, '%'))",
+            "</if>",
+            "order by a.publish_time desc, a.recommend_score desc",
+            "limit #{limit}",
+            "</script>"
+    })
+    List<NewsArticle> listRecommendCandidates(
+            @Param("categoryId") Long categoryId,
+            @Param("keyword") String keyword,
+            @Param("limit") Integer limit);
+
     @Select("select a.id, a.title, a.summary, a.cover_url, a.source, a.category_id, c.name as category_name, " +
             "a.publish_time, a.view_count, a.recommend_score, a.status " +
             "from news_article a left join news_category c on a.category_id = c.id " +

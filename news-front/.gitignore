@@ -24,5 +24,7 @@ coverage
 *.suo
 *.ntvs*
 *.njsproj
-*.sln
+*.slngit add .gitignore
 *.sw?
+
+recommend-service/models/*.pth

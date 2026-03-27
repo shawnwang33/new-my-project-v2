@@ -16,3 +16,10 @@ mybatis:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     #开启驼峰命名
     map-underscore-to-camel-case: true
+
+recommend:
+  base-url: http://127.0.0.1:8001
+  rank-path: /rank
+  timeout-ms: 1500
+  candidate-pool-size: 200
+  history-size: 50

@@ -37,4 +37,7 @@ public interface BrowseMapper {
 
     @Update("delete from browse where userId = #{userId}")
     Integer clearByUser(@Param("userId") Long userId);
+
+    @Select("select b.newsId from browse b where b.userId = #{userId} order by b.browseTime desc limit #{limit}")
+    List<Long> listRecentNewsIdsByUser(@Param("userId") Long userId, @Param("limit") Integer limit);
 }
