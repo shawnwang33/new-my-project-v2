@@ -45,7 +45,7 @@ public interface NewsMapper {
             "<if test='keyword != null and keyword != \"\"'>",
             "and (a.title like concat('%', #{keyword}, '%') or a.summary like concat('%', #{keyword}, '%'))",
             "</if>",
-            "order by a.publish_time desc, a.recommend_score desc",
+            "order by a.publish_time desc",
             "limit #{offset}, #{pageSize}",
             "</script>"
     })
@@ -68,7 +68,7 @@ public interface NewsMapper {
             "<if test='keyword != null and keyword != \"\"'>",
             "and (a.title like concat('%', #{keyword}, '%') or a.summary like concat('%', #{keyword}, '%'))",
             "</if>",
-            "order by a.publish_time desc, a.recommend_score desc",
+            "order by a.publish_time desc",
             "limit #{limit}",
             "</script>"
     })
