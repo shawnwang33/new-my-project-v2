@@ -56,7 +56,11 @@ public class NewsController {
     public Result home(Long categoryId, String keyword) {
         Map<String, Object> data = new HashMap<>();
         data.put("categories", newsService.listCategories());
+<<<<<<< HEAD
         data.put("recommendNews", newsService.listRecommendNews(null, categoryId, keyword, 1, 10));
+=======
+        data.put("recommendNews", newsService.listRecommendNews(0L, categoryId, keyword, 1, 10));
+>>>>>>> f9a0b9eec761a445c8044697a357bc8e7bc0164e
         data.put("hotNews", newsService.listHotNews());
         return Result.success(data);
     }

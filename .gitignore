@@ -26,3 +26,7 @@ web-project/**/*.log
 # Temp files
 *_tmp*.sql
 *.orig
+<<<<<<< HEAD
+=======
+recommend-service/models/*.pth
+>>>>>>> f9a0b9eec761a445c8044697a357bc8e7bc0164e
